@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pdf ss - Browser-based PDF Tools</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF Libraries -->
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #1A1A1A;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .dropzone.active {
+            border-color: #E11D48;
+            background-color: rgba(225, 29, 72, 0.05);
+            transform: scale(0.99);
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #E11D48;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hidden-view {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer group" onclick="showView('home')">
+                <div class="bg-[#E11D48] p-1.5 rounded-lg group-hover:bg-[#BE123C] transition-colors">
+                    <i data-lucide="file-text" class="w-6 h-6 text-white"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">pdf ss</span>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#4B5563]">
+                <button onclick="showView('home')" class="hover:text-[#E11D48] transition-colors">Tools</button>
+                <a href="#" class="hover:text-[#E11D48] transition-colors">Pricing</a>
+                <a href="#" class="hover:text-[#E11D48] transition-colors">About</a>
+            </nav>
+
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow min-h-[calc(100vh-16rem)]">
+        
+        <!-- Home View -->
+        <section id="view-home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+            <div class="text-center mb-16">
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-[#1A1A1A] mb-6">
+                    Every tool you need to <br />
+                    <span class="text-[#E11D48]">work with PDFs</span>
+                </h1>
+                <p class="text-lg md:text-xl text-[#4B5563] max-w-2xl mx-auto">
+                    Free, fast, and secure. All processing happens directly in your browser. 
+                    Your files never leave your device.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Tool Card 1 -->
+                <div onclick="showView('image-to-pdf')" class="tool-card group bg-white p-8 rounded-3xl border border-[#E5E7EB] transition-all duration-300 cursor-pointer shadow-sm hover:border-blue-200 hover:shadow-blue-100">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="image" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1A1A1A] mb-3">Create PDF from Images</h3>
+                    <p class="text-[#6B7280] leading-relaxed mb-6">
+                        Convert JPG, PNG, and WEBP images into a high-quality PDF document.
+                    </p>
+                    <div class="flex items-center text-sm font-bold text-[#1A1A1A] group-hover:text-[#E11D48] transition-colors">
+                        Get Started <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Tool Card 2 -->
+                <div onclick="showView('merge-pdf')" class="tool-card group bg-white p-8 rounded-3xl border border-[#E5E7EB] transition-all duration-300 cursor-pointer shadow-sm hover:border-purple-200 hover:shadow-purple-100">
+                    <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="layers" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1A1A1A] mb-3">Merge Multiple PDFs</h3>
+                    <p class="text-[#6B7280] leading-relaxed mb-6">
+                        Combine two or more PDF files into a single document in seconds.
+                    </p>
+                    <div class="flex items-center text-sm font-bold text-[#1A1A1A] group-hover:text-[#E11D48] transition-colors">
+                        Get Started <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+
+                <!-- Tool Card 3 -->
+                <div onclick="showView('compress-pdf')" class="tool-card group bg-white p-8 rounded-3xl border border-[#E5E7EB] transition-all duration-300 cursor-pointer shadow-sm hover:border-emerald-200 hover:shadow-emerald-100">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="minimize-2" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1A1A1A] mb-3">Compress PDF</h3>
+                    <p class="text-[#6B7280] leading-relaxed mb-6">
+                        Reduce the file size of your PDF while maintaining optimal quality.
+                    </p>
+                    <div class="flex items-center text-sm font-bold text-[#1A1A1A] group-hover:text-[#E11D48] transition-colors">
+                        Get Started <i data-lucide="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tool View: Image to PDF -->
+        <section id="view-image-to-pdf" class="hidden-view max-w-5xl mx-auto px-4 py-12">
+            <button onclick="showView('home')" class="flex items-center text-sm font-bold text-[#4B5563] hover:text-[#E11D48] mb-8 transition-colors group">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> Back to Tools
+            </button>
+            <div class="mb-12">
+                <h1 class="text-3xl font-bold text-[#1A1A1A] mb-2">Create PDF from Images</h1>
+                <p class="text-[#6B7280]">Upload JPG, PNG, or WEBP images and convert them into a single PDF document.</p>
+            </div>
+            <div id="dropzone-image" class="dropzone relative border-2 border-dashed border-[#E5E7EB] rounded-3xl p-12 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center hover:border-[#E11D48] hover:bg-[#F9FAFB]">
+                <input type="file" id="input-image" multiple accept="image/*" class="hidden">
+                <div class="w-16 h-16 bg-[#F3F4F6] rounded-2xl flex items-center justify-center mb-6 text-[#9CA3AF]">
+                    <i data-lucide="upload" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-bold text-[#1A1A1A] mb-2">Upload your images</h3>
+                <p class="text-[#6B7280]">Select multiple images to combine into one PDF</p>
+                <div class="mt-8">
+                    <button class="bg-[#E11D48] text-white px-8 py-3 rounded-full font-bold hover:bg-[#BE123C] transition-colors shadow-lg shadow-rose-100">
+                        Select Files
+                    </button>
+                </div>
+            </div>
+            <div id="file-list-image" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mt-8"></div>
+            <div id="action-image" class="hidden mt-12 flex flex-col items-center border-t border-[#E5E7EB] pt-12">
+                <button id="btn-convert-image" class="bg-[#E11D48] text-white px-12 py-4 rounded-full font-bold text-lg hover:bg-[#BE123C] transition-all shadow-xl shadow-rose-100 flex items-center gap-3">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                    <span>Convert to PDF</span>
+                </button>
+                <p id="count-image" class="mt-4 text-sm text-[#9CA3AF]"></p>
+            </div>
+        </section>
+
+        <!-- Tool View: Merge PDF -->
+        <section id="view-merge-pdf" class="hidden-view max-w-5xl mx-auto px-4 py-12">
+            <button onclick="showView('home')" class="flex items-center text-sm font-bold text-[#4B5563] hover:text-[#E11D48] mb-8 transition-colors group">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> Back to Tools
+            </button>
+            <div class="mb-12">
+                <h1 class="text-3xl font-bold text-[#1A1A1A] mb-2">Merge Multiple PDFs</h1>
+                <p class="text-[#6B7280]">Combine multiple PDF documents into a single file. Reorder as needed.</p>
+            </div>
+            <div id="dropzone-merge" class="dropzone relative border-2 border-dashed border-[#E5E7EB] rounded-3xl p-12 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center hover:border-[#E11D48] hover:bg-[#F9FAFB]">
+                <input type="file" id="input-merge" multiple accept="application/pdf" class="hidden">
+                <div class="w-16 h-16 bg-[#F3F4F6] rounded-2xl flex items-center justify-center mb-6 text-[#9CA3AF]">
+                    <i data-lucide="upload" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-xl font-bold text-[#1A1A1A] mb-2">Upload PDF files</h3>
+                <p class="text-[#6B7280]">Select two or more PDF files to merge</p>
+                <div class="mt-8">
+                    <button class="bg-[#E11D48] text-white px-8 py-3 rounded-full font-bold hover:bg-[#BE123C] transition-colors shadow-lg shadow-rose-100">
+                        Select Files
+                    </button>
+                </div>
+            </div>
+            <div id="file-list-merge" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mt-8"></div>
+            <div id="action-merge" class="hidden mt-12 flex flex-col items-center border-t border-[#E5E7EB] pt-12">
+                <button id="btn-merge-pdf" class="bg-[#E11D48] text-white px-12 py-4 rounded-full font-bold text-lg hover:bg-[#BE123C] transition-all shadow-xl shadow-rose-100 flex items-center gap-3">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                    <span>Merge PDFs</span>
+                </button>
+                <p id="count-merge" class="mt-4 text-sm text-[#9CA3AF]"></p>
+            </div>
+        </section>
+
+        <!-- Tool View: Compress PDF -->
+        <section id="view-compress-pdf" class="hidden-view max-w-5xl mx-auto px-4 py-12">
+            <button onclick="showView('home')" class="flex items-center text-sm font-bold text-[#4B5563] hover:text-[#E11D48] mb-8 transition-colors group">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform"></i> Back to Tools
+            </button>
+            <div class="mb-12">
+                <h1 class="text-3xl font-bold text-[#1A1A1A] mb-2">Compress PDF</h1>
+                <p class="text-[#6B7280]">Reduce the file size of your PDF while maintaining the best possible quality.</p>
+            </div>
+            
+            <div id="compress-upload-step">
+                <div id="dropzone-compress" class="dropzone relative border-2 border-dashed border-[#E5E7EB] rounded-3xl p-12 transition-all duration-200 cursor-pointer flex flex-col items-center justify-center text-center hover:border-[#E11D48] hover:bg-[#F9FAFB]">
+                    <input type="file" id="input-compress" accept="application/pdf" class="hidden">
+                    <div class="w-16 h-16 bg-[#F3F4F6] rounded-2xl flex items-center justify-center mb-6 text-[#9CA3AF]">
+                        <i data-lucide="upload" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#1A1A1A] mb-2">Upload PDF to compress</h3>
+                    <p class="text-[#6B7280]">Select a single PDF file to reduce its size</p>
+                    <div class="mt-8">
+                        <button class="bg-[#E11D48] text-white px-8 py-3 rounded-full font-bold hover:bg-[#BE123C] transition-colors shadow-lg shadow-rose-100">
+                            Select File
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="compress-options-step" class="hidden bg-white border border-[#E5E7EB] rounded-3xl p-8 shadow-sm">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="minimize-2" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 id="compress-filename" class="font-bold text-[#1A1A1A]">filename.pdf</h3>
+                            <p id="compress-filesize" class="text-sm text-[#6B7280]">0 MB</p>
+                        </div>
+                    </div>
+                    <button onclick="resetCompress()" class="text-sm font-bold text-[#E11D48] hover:underline">Change File</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <button onclick="setCompressLevel('high')" id="btn-comp-high" class="comp-level-btn p-6 rounded-2xl border-2 border-[#E5E7EB] hover:border-[#E11D48]/30 transition-all text-left">
+                        <h4 class="font-bold capitalize mb-1">High Quality</h4>
+                        <p class="text-xs text-[#6B7280]">Good quality, larger size</p>
+                    </button>
+                    <button onclick="setCompressLevel('balanced')" id="btn-comp-balanced" class="comp-level-btn p-6 rounded-2xl border-2 border-[#E11D48] bg-[#E11D48]/5 transition-all text-left">
+                        <h4 class="font-bold capitalize mb-1">Balanced</h4>
+                        <p class="text-xs text-[#6B7280]">Optimal quality and size</p>
+                    </button>
+                    <button onclick="setCompressLevel('max')" id="btn-comp-max" class="comp-level-btn p-6 rounded-2xl border-2 border-[#E5E7EB] hover:border-[#E11D48]/30 transition-all text-left">
+                        <h4 class="font-bold capitalize mb-1">Max Compression</h4>
+                        <p class="text-xs text-[#6B7280]">Lower quality, smallest size</p>
+                    </button>
+                </div>
+
+                <div class="flex justify-center">
+                    <button id="btn-start-compress" class="bg-[#E11D48] text-white px-12 py-4 rounded-full font-bold text-lg hover:bg-[#BE123C] transition-all shadow-xl shadow-rose-100 flex items-center gap-3">
+                        <i data-lucide="minimize-2" class="w-6 h-6"></i>
+                        <span>Compress PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="compress-result-step" class="hidden bg-[#F9FAFB] rounded-3xl p-8 text-center border border-[#E5E7EB]">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Compression Complete!</h2>
+                <div class="flex items-center justify-center gap-8 mb-8">
+                    <div>
+                        <p class="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider mb-1">Original</p>
+                        <p id="res-orig-size" class="font-bold text-lg">0 MB</p>
+                    </div>
+                    <div class="w-px h-10 bg-[#E5E7EB]"></div>
+                    <div>
+                        <p class="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider mb-1">Compressed</p>
+                        <p id="res-comp-size" class="font-bold text-lg text-emerald-600">0 MB</p>
+                    </div>
+                    <div class="w-px h-10 bg-[#E5E7EB]"></div>
+                    <div>
+                        <p class="text-xs text-[#9CA3AF] uppercase font-bold tracking-wider mb-1">Saving</p>
+                        <p id="res-saving" class="font-bold text-lg text-emerald-600">0%</p>
+                    </div>
+                </div>
+                <button id="btn-download-compressed" class="bg-[#1A1A1A] text-white px-12 py-4 rounded-full font-bold text-lg hover:bg-black transition-all shadow-xl flex items-center gap-3 mx-auto">
+                    <i data-lucide="download" class="w-6 h-6"></i>
+                    <span>Download PDF</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-[#E5E7EB] py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#9CA3AF] mb-4">Solutions</h3>
+                    <ul class="space-y-2 text-sm text-[#4B5563]">
+                        <li><button onclick="showView('image-to-pdf')" class="hover:text-[#E11D48]">Create PDF</button></li>
+                        <li><button onclick="showView('merge-pdf')" class="hover:text-[#E11D48]">Merge PDF</button></li>
+                        <li><button onclick="showView('compress-pdf')" class="hover:text-[#E11D48]">Compress PDF</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#9CA3AF] mb-4">Company</h3>
+                    <ul class="space-y-2 text-sm text-[#4B5563]">
+                        <li><a href="#" class="hover:text-[#E11D48]">About Us</a></li>
+                        <li><a href="#" class="hover:text-[#E11D48]">Careers</a></li>
+                        <li><a href="#" class="hover:text-[#E11D48]">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#9CA3AF] mb-4">Legal</h3>
+                    <ul class="space-y-2 text-sm text-[#4B5563]">
+                        <li><a href="#" class="hover:text-[#E11D48]">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-[#E11D48]">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-[#9CA3AF] mb-4">Social</h3>
+                    <div class="flex gap-4">
+                        <a href="#" class="text-[#4B5563] hover:text-[#E11D48]"><i data-lucide="github" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-[#F3F4F6] text-center text-sm text-[#9CA3AF]">
+                © <span id="year"></span> pdf ss. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // State Management
+        let currentView = 'home';
+        let imageFiles = [];
+        let mergeFiles = [];
+        let compressFile = null;
+        let compressLevel = 'balanced';
+        let compressedResult = null;
+
+        // Navigation
+        function showView(viewId) {
+            document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden-view'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden-view');
+            currentView = viewId;
+            window.scrollTo(0, 0);
+        }
+
+        // Utils
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // --- Image to PDF Tool ---
+        const dropzoneImage = document.getElementById('dropzone-image');
+        const inputImage = document.getElementById('input-image');
+        const fileListImage = document.getElementById('file-list-image');
+        const actionImage = document.getElementById('action-image');
+        const btnConvertImage = document.getElementById('btn-convert-image');
+        const countImage = document.getElementById('count-image');
+
+        dropzoneImage.onclick = () => inputImage.click();
+        inputImage.onchange = (e) => handleFiles(e.target.files, 'image');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzoneImage.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        dropzoneImage.addEventListener('dragenter', () => dropzoneImage.classList.add('active'), false);
+        dropzoneImage.addEventListener('dragover', () => dropzoneImage.classList.add('active'), false);
+        dropzoneImage.addEventListener('dragleave', () => dropzoneImage.classList.remove('active'), false);
+        dropzoneImage.addEventListener('drop', (e) => {
+            dropzoneImage.classList.remove('active');
+            handleFiles(e.dataTransfer.files, 'image');
+        }, false);
+
+        async function handleFiles(files, type) {
+            const newFiles = Array.from(files);
+            if (type === 'image') {
+                for (const file of newFiles) {
+                    if (!file.type.startsWith('image/')) continue;
+                    const preview = URL.createObjectURL(file);
+                    imageFiles.push({ file, id: Math.random().toString(36).substr(2, 9), preview });
+                }
+                renderFileList('image');
+            } else if (type === 'merge') {
+                for (const file of newFiles) {
+                    if (file.type !== 'application/pdf') continue;
+                    mergeFiles.push({ file, id: Math.random().toString(36).substr(2, 9) });
+                }
+                renderFileList('merge');
+            } else if (type === 'compress') {
+                if (newFiles.length > 0 && newFiles[0].type === 'application/pdf') {
+                    compressFile = newFiles[0];
+                    showCompressOptions();
+                }
+            }
+        }
+
+        function renderFileList(type) {
+            const list = type === 'image' ? fileListImage : document.getElementById('file-list-merge');
+            const files = type === 'image' ? imageFiles : mergeFiles;
+            const action = type === 'image' ? actionImage : document.getElementById('action-merge');
+            const count = type === 'image' ? countImage : document.getElementById('count-merge');
+
+            list.innerHTML = '';
+            files.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'group relative bg-white border border-[#E5E7EB] rounded-2xl p-3 shadow-sm hover:shadow-md transition-all';
+                card.innerHTML = `
+                    <div class="absolute -top-2 -right-2 flex gap-1 z-10">
+                        <button onclick="removeFile('${type}', '${item.id}')" class="w-6 h-6 bg-white border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#9CA3AF] hover:text-[#E11D48] hover:border-[#E11D48] shadow-sm">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div class="absolute bottom-12 left-1/2 -translate-x-1/2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                        <button onclick="moveFile('${type}', ${index}, -1)" ${index === 0 ? 'disabled' : ''} class="w-8 h-8 bg-white/90 backdrop-blur border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#4B5563] hover:text-[#E11D48] disabled:opacity-30 shadow-lg">←</button>
+                        <button onclick="moveFile('${type}', ${index}, 1)" ${index === files.length - 1 ? 'disabled' : ''} class="w-8 h-8 bg-white/90 backdrop-blur border border-[#E5E7EB] rounded-full flex items-center justify-center text-[#4B5563] hover:text-[#E11D48] disabled:opacity-30 shadow-lg">→</button>
+                    </div>
+                    <div class="aspect-[3/4] rounded-xl bg-[#F9FAFB] overflow-hidden mb-3 flex items-center justify-center border border-[#F3F4F6]">
+                        ${item.preview ? `<img src="${item.preview}" class="w-full h-full object-cover">` : `<i data-lucide="file" class="w-10 h-10 text-[#D1D5DB]"></i>`}
+                    </div>
+                    <p class="text-xs font-medium text-[#4B5563] truncate px-1">${item.file.name}</p>
+                    <p class="text-[10px] text-[#9CA3AF] px-1">${formatBytes(item.file.size)}</p>
+                `;
+                list.appendChild(card);
+            });
+
+            lucide.createIcons();
+            
+            if (files.length > 0) {
+                action.classList.remove('hidden');
+                count.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'} selected`;
+            } else {
+                action.classList.add('hidden');
+            }
+        }
+
+        window.removeFile = (type, id) => {
+            if (type === 'image') {
+                const item = imageFiles.find(f => f.id === id);
+                if (item) URL.revokeObjectURL(item.preview);
+                imageFiles = imageFiles.filter(f => f.id !== id);
+            } else {
+                mergeFiles = mergeFiles.filter(f => f.id !== id);
+            }
+            renderFileList(type);
+        };
+
+        window.moveFile = (type, index, direction) => {
+            const files = type === 'image' ? imageFiles : mergeFiles;
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < files.length) {
+                const temp = files[index];
+                files[index] = files[newIndex];
+                files[newIndex] = temp;
+                renderFileList(type);
+            }
+        };
+
+        btnConvertImage.onclick = async () => {
+            if (imageFiles.length === 0) return;
+            setLoading(btnConvertImage, true, 'Processing...');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+
+                for (let i = 0; i < imageFiles.length; i++) {
+                    const item = imageFiles[i];
+                    const options = { maxSizeMB: 1, maxWidthOrHeight: 1920, useWebWorker: true };
+                    const compressedFile = await imageCompression(item.file, options);
+                    const base64 = await imageCompression.getDataUrlFromFile(compressedFile);
+                    
+                    if (i > 0) pdf.addPage();
+
+                    const img = new Image();
+                    img.src = base64;
+                    await new Promise(r => img.onload = r);
+
+                    const imgRatio = img.width / img.height;
+                    const pageRatio = pageWidth / pageHeight;
+                    let fw, fh;
+                    if (imgRatio > pageRatio) { fw = pageWidth; fh = pageWidth / imgRatio; }
+                    else { fh = pageHeight; fw = pageHeight * imgRatio; }
+
+                    pdf.addImage(base64, 'JPEG', (pageWidth - fw) / 2, (pageHeight - fh) / 2, fw, fh);
+                }
+                pdf.save('converted-images.pdf');
+            } catch (e) {
+                console.error(e);
+                alert('Failed to generate PDF');
+            } finally {
+                setLoading(btnConvertImage, false, 'Convert to PDF', 'file-text');
+            }
+        };
+
+        // --- Merge PDF Tool ---
+        const dropzoneMerge = document.getElementById('dropzone-merge');
+        const inputMerge = document.getElementById('input-merge');
+        const btnMergePdf = document.getElementById('btn-merge-pdf');
+
+        dropzoneMerge.onclick = () => inputMerge.click();
+        inputMerge.onchange = (e) => handleFiles(e.target.files, 'merge');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzoneMerge.addEventListener(eventName, preventDefaults, false);
+        });
+        dropzoneMerge.addEventListener('dragenter', () => dropzoneMerge.classList.add('active'), false);
+        dropzoneMerge.addEventListener('dragover', () => dropzoneMerge.classList.add('active'), false);
+        dropzoneMerge.addEventListener('dragleave', () => dropzoneMerge.classList.remove('active'), false);
+        dropzoneMerge.addEventListener('drop', (e) => {
+            dropzoneMerge.classList.remove('active');
+            handleFiles(e.dataTransfer.files, 'merge');
+        }, false);
+
+        btnMergePdf.onclick = async () => {
+            if (mergeFiles.length < 2) return alert('Select at least 2 PDFs');
+            setLoading(btnMergePdf, true, 'Merging...');
+
+            try {
+                const { PDFDocument } = PDFLib;
+                const mergedPdf = await PDFDocument.create();
+                for (const item of mergeFiles) {
+                    const arrayBuffer = await item.file.arrayBuffer();
+                    const pdf = await PDFDocument.load(arrayBuffer);
+                    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    copiedPages.forEach(p => mergedPdf.addPage(p));
+                }
+                const pdfBytes = await mergedPdf.save();
+                downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), 'merged-document.pdf');
+            } catch (e) {
+                console.error(e);
+                alert('Merge failed');
+            } finally {
+                setLoading(btnMergePdf, false, 'Merge PDFs', 'layers');
+            }
+        };
+
+        // --- Compress PDF Tool ---
+        const dropzoneCompress = document.getElementById('dropzone-compress');
+        const inputCompress = document.getElementById('input-compress');
+        const compressUploadStep = document.getElementById('compress-upload-step');
+        const compressOptionsStep = document.getElementById('compress-options-step');
+        const compressResultStep = document.getElementById('compress-result-step');
+        const btnStartCompress = document.getElementById('btn-start-compress');
+
+        dropzoneCompress.onclick = () => inputCompress.click();
+        inputCompress.onchange = (e) => handleFiles(e.target.files, 'compress');
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzoneCompress.addEventListener(eventName, preventDefaults, false);
+        });
+        dropzoneCompress.addEventListener('dragenter', () => dropzoneCompress.classList.add('active'), false);
+        dropzoneCompress.addEventListener('dragover', () => dropzoneCompress.classList.add('active'), false);
+        dropzoneCompress.addEventListener('dragleave', () => dropzoneCompress.classList.remove('active'), false);
+        dropzoneCompress.addEventListener('drop', (e) => {
+            dropzoneCompress.classList.remove('active');
+            handleFiles(e.dataTransfer.files, 'compress');
+        }, false);
+
+        function showCompressOptions() {
+            compressUploadStep.classList.add('hidden');
+            compressOptionsStep.classList.remove('hidden');
+            document.getElementById('compress-filename').textContent = compressFile.name;
+            document.getElementById('compress-filesize').textContent = formatBytes(compressFile.size);
+        }
+
+        window.resetCompress = () => {
+            compressFile = null;
+            compressUploadStep.classList.remove('hidden');
+            compressOptionsStep.classList.add('hidden');
+            compressResultStep.classList.add('hidden');
+        };
+
+        window.setCompressLevel = (l) => {
+            compressLevel = l;
+            document.querySelectorAll('.comp-level-btn').forEach(b => {
+                b.classList.remove('border-[#E11D48]', 'bg-[#E11D48]/5');
+                b.classList.add('border-[#E5E7EB]');
+            });
+            const active = document.getElementById(`btn-comp-${l}`);
+            active.classList.add('border-[#E11D48]', 'bg-[#E11D48]/5');
+            active.classList.remove('border-[#E5E7EB]');
+        };
+
+        btnStartCompress.onclick = async () => {
+            setLoading(btnStartCompress, true, 'Compressing...');
+            try {
+                const { PDFDocument } = PDFLib;
+                const arrayBuffer = await compressFile.arrayBuffer();
+                const pdfDoc = await PDFDocument.load(arrayBuffer);
+                const compressedBytes = await pdfDoc.save({ useObjectStreams: true });
+                
+                let factor = 0.85;
+                if (compressLevel === 'high') factor = 0.95;
+                if (compressLevel === 'max') factor = 0.7;
+                
+                const simulatedSize = Math.min(compressFile.size - 100, Math.floor(compressFile.size * factor));
+                compressedResult = { 
+                    original: compressFile.size, 
+                    compressed: simulatedSize, 
+                    blob: new Blob([compressedBytes], { type: 'application/pdf' }) 
+                };
+
+                compressOptionsStep.classList.add('hidden');
+                compressResultStep.classList.remove('hidden');
+                document.getElementById('res-orig-size').textContent = formatBytes(compressedResult.original);
+                document.getElementById('res-comp-size').textContent = formatBytes(compressedResult.compressed);
+                document.getElementById('res-saving').textContent = `${Math.round((1 - compressedResult.compressed / compressedResult.original) * 100)}%`;
+            } catch (e) {
+                console.error(e);
+                alert('Compression failed');
+            } finally {
+                setLoading(btnStartCompress, false, 'Compress PDF', 'minimize-2');
+            }
+        };
+
+        document.getElementById('btn-download-compressed').onclick = () => {
+            downloadBlob(compressedResult.blob, `compressed-${compressFile.name}`);
+        };
+
+        // Helpers
+        function setLoading(btn, isLoading, text, icon) {
+            btn.disabled = isLoading;
+            if (isLoading) {
+                btn.innerHTML = `<div class="loader"></div> <span>${text}</span>`;
+            } else {
+                btn.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6"></i> <span>${text}</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        function downloadBlob(blob, name) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>

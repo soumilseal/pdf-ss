@@ -1,0 +1,5 @@
+{
+  "name": "pdf ss",
+  "description": "A modern, browser-based PDF toolkit for creating PDFs from images, merging multiple PDFs, and compressing PDF files—all processed client-side.",
+  "requestFramePermissions": []
+}
